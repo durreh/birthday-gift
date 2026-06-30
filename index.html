@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Robin! 🎂</title>
+    <style>
+        /* Base Styling & Dark Theme */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0a0f1d;
+            color: #ffffff;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Fixed Background Confetti Canvas */
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Section Layouts */
+        section {
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Component Styles */
+        .card {
+            background: rgba(15, 23, 42, 0.85);
+            border: 2px solid #00d2ff;
+            padding: 2.5rem 1.5rem;
+            border-radius: 20px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0, 210, 255, 0.2);
+            max-width: 450px;
+            width: 100%;
+            animation: fadeIn 0.6s ease-out forwards;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #00d2ff;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(0, 210, 255, 0.5);
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            color: #ffffff;
+            margin-bottom: 20px;
+            border-bottom: 1px dashed #00d2ff;
+            padding-bottom: 10px;
+        }
+
+        p {
+            color: #cbd5e1;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .joke-box {
+            text-align: left;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 4px solid #0066ff;
+        }
+
+        .joke-question {
+            font-weight: bold;
+            color: #00d2ff;
+            margin-bottom: 5px;
+            font-size: 1.05rem;
+        }
+
+        .joke-punchline {
+            color: #ffffff;
+            font-style: italic;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #00d2ff 0%, #0066ff 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 102, 255, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            -webkit-tap-highlight-color: transparent;
+            width: 100%;
+            max-width: 280px;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Step 2: Side-by-Side Scrolling Text */
+        .marquee-container {
+            width: 100vw;
+            overflow: hidden;
+            background: rgba(0, 102, 255, 0.1);
+            border-top: 1px solid #00d2ff;
+            border-bottom: 1px solid #00d2ff;
+            padding: 15px 0;
+            margin-top: 30px;
+            display: flex;
+            white-space: nowrap;
+        }
+
+        .marquee-text {
+            display: inline-block;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            animation: marquee 15s linear infinite;
+        }
+
+        .scroll-indicator {
+            margin-top: 40px;
+            color: #00d2ff;
+            font-size: 0.9rem;
+            animation: bounce 2s infinite;
+        }
+
+        /* Step 3: Birthday Cake Design */
+        .cake-container {
+            margin: 60px auto 30px auto;
+            position: relative;
+            width: 240px;
+            height: 150px;
+        }
+
+        .cake-layer {
+            background: #0066ff;
+            border: 3px solid #ffffff;
+            border-radius: 10px 10px 0 0;
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .layer-bottom { width: 220px; height: 60px; }
+        .layer-top { 
+            width: 160px; 
+            height: 50px; 
+            bottom: 60px; 
+            background: #00d2ff;
+        }
+
+        /* ROBIN Letter Candles */
+        .candles-row {
+            position: absolute;
+            bottom: 110px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .letter-candle {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.8), 0 0 15px #00d2ff;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .flame {
+            width: 10px;
+            height: 15px;
+            background: radial-gradient(circle at bottom, #ffea00 20%, #ff5500 100%);
+            border-radius: 50% 50% 20% 20%;
+            position: absolute;
+            top: -18px;
+            box-shadow: 0 0 12px #ffaa00, 0 0 25px #ff5500;
+            animation: flicker 0.5s infinite alternate ease-in-out;
+        }
+
+        .letter-candle:nth-child(even) .flame { animation-duration: 0.4s; }
+        .letter-candle:nth-child(3) .flame { animation-duration: 0.6s; }
+
+        /* Final Pop Text */
+        .cool-text {
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(to right, #ffffff, #00d2ff, #0066ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-top: 20px;
+            animation: scaleUp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes bounce { 0%, 20%, 50%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-10px); } 60% { transform: translateY(-5px); } }
+        @keyframes flicker { 0% { transform: scale(1) rotate(-1deg); opacity: 0.9; } 100% { transform: scale(1.15) rotate(1deg); opacity: 1; } }
+        @keyframes scaleUp { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes marquee { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-50%, 0, 0); } }
+    </style>
+</head>
+<body>
+
+    <!-- Confetti Background Layer -->
+    <canvas id="confetti"></canvas>
+
+    <!-- STEP 1: Main Happy Birthday Intro -->
+    <section id="step1">
+        <div class="card">
+            <h1>Happy Birthday! 🎈</h1>
+            <p>Welcome to 19, Robin! Another amazing year down, and an incredible adventure ahead.</p>
+            <button class="btn" onclick="goToStep2()">btw u r uncle now</button>
+        </div>
+    </section>
+
+    <!-- STEP 2: Wishes, Jokes & Side-by-Side Scrolling Text -->
+    <section id="step2" class="hidden">
+        
+        <!-- Hindi/Hinglish Friend Jokes Card -->
+        <div class="card">
+            <h2>The 19-Year-Old Roast Station 📢</h2>
+            
+            <div class="joke-box">
+                <div class="joke-question">19 saal ka ho gaya bhai tu! 😂</div>
+                <div class="joke-punchline">Ab toh screen time thoda kam kar le, warna agle saal birthday card ki jagah chashme ka number milega!</div>
+            </div>
+
+            <div class="joke-box">
+                <div class="joke-question">Congratulations on becoming an uncle!</div>
+                <div class="joke-punchline">19 ki umar mein hi 'Uncle' wali thakan aur bad-puns ki bimaari shuru hone ki badhai ho! 🎁</div>
+            </div>
+
+            <div class="joke-box">
+                <div class="joke-question">Wisdom and Age? 🤔</div>
+                <div class="joke-punchline">Log kehte hain umar ke saath akal aati hai... Par tere case mein lagta hai umar akele hi chali aayi!</div>
+            </div>
+        </div>
+
+        <!-- Best Wishes Card (Repeated after jokes) -->
+        <div class="card">
+            <h1>Dil Se Best Wishes ❤️</h1>
+            <p>Jokes apart bhai, wishing you the absolute best year ahead! May this 19th year bring you ultimate success, crazy memories, clear skin, and zero mental stress. Keep shining, Robin!</p>
+        </div>
+        
+        <!-- Side by side scrolling marquee loop -->
+        <div class="marquee-container">
+            <div class="marquee-text">
+                &nbsp;• KEEP SCROLLING FOR CAKE • HAPPY 19TH BIRTHDAY ROBIN • SCROLL DOWN NOW • THE CAKE IS WAITING • KEEP SCROLLING FOR CAKE • HAPPY 19TH BIRTHDAY ROBIN
+            </div>
+        </div>
+
+        <div class="scroll-indicator">👉 Scroll For Cake 👇</div>
+    </section>
+
+    <!-- STEP 3: Cake & Candles Section -->
+    <section id="step3" class="hidden">
+        <div class="cake-container">
+            <!-- ROBIN shaped glowing text candles -->
+            <div class="candles-row">
+                <div class="letter-candle"><div class="flame"></div>R</div>
+                <div class="letter-candle"><div class="flame"></div>O</div>
+                <div class="letter-candle"><div class="flame"></div>B</div>
+                <div class="letter-candle"><div class="flame"></div>I</div>
+                <div class="letter-candle"><div class="flame"></div>N</div>
+            </div>
+            
+            <div class="cake-layer layer-top"></div>
+            <div class="cake-layer layer-bottom"></div>
+        </div>
+
+        <button class="btn" id="cakeBtn" onclick="revealFinal()">Click Me! 🎁</button>
+        
+        <!-- Final Text Placeholder -->
+        <div id="finalText" class="cool-text hidden">⚡ HAPPY BIRTHDAY ROBIN! ⚡</div>
+    </section>
+
+    <script>
+        // --- Navigation Logic ---
+        function goToStep2() {
+            document.getElementById('step2').classList.remove('hidden');
+            document.getElementById('step3').classList.remove('hidden'); 
+            
+            burstConfetti(50);
+            
+            document.getElementById('step2').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function revealFinal() {
+            document.getElementById('finalText').classList.remove('hidden');
+            document.getElementById('cakeBtn').innerText = "Blow the Candles! 🎉";
+            
+            // Extinguish flames when blown out
+            const flames = document.querySelectorAll('.flame');
+            flames.forEach(flame => flame.style.display = 'none');
+            
+            burstConfetti(90);
+        }
+
+        // --- Confetti Engine (Blue, Black, White themed) ---
+        const canvas = document.getElementById('confetti');
+        const ctx = canvas.getContext('2d');
+        let pieces = [];
+        const colors = ['#00d2ff', '#0066ff', '#ffffff', '#0a0f1d', '#55b6ff'];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Confetti {
+            constructor(isBurst = false) {
+                this.x = Math.random() * canvas.width;
+                this.y = isBurst ? canvas.height * 0.6 : Math.random() * -canvas.height;
+                this.rotation = Math.random() * 360;
+                this.size = Math.random() * 6 + 6;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.speedX = isBurst ? (Math.random() - 0.5) * 16 : (Math.random() - 0.5) * 3;
+                this.speedY = isBurst ? (Math.random() * -15) - 5 : Math.random() * 2 + 2;
+                this.rotationSpeed = Math.random() * 4 - 2;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.rotation += this.rotationSpeed;
+                this.speedY += 0.08; 
+
+                if (this.y > canvas.height) {
+                    this.y = -20;
+                    this.x = Math.random() * canvas.width;
+                    this.speedY = Math.random() * 2 + 2;
+                }
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation * Math.PI / 180);
+                ctx.fillStyle = this.color;
+                ctx.fillRect(-this.size/2, -this.size/2, this.size, this.size * 1.4);
+                ctx.restore();
+            }
+        }
+
+        function setupConfetti() {
+            for (let i = 0; i < 75; i++) {
+                pieces.push(new Confetti());
+            }
+        }
+
+        function burstConfetti(count) {
+            for (let i = 0; i < count; i++) {
+                pieces.push(new Confetti(true));
+            }
+            if (pieces.length > 200) pieces.splice(75, count);
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            pieces.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+
+        setupConfetti();
+        animate();
+    </script>
+</body>
+</html>
